@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PAWA BAKERY Cashier Skills Assessment / 收银员技能考核系统</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #D4524F;
+            --primary-dark: #B23835;
+            --secondary: #F8E5C8;
+            --accent: #FFB84D;
+            --text: #2C2C2C;
+            --text-light: #666;
+            --bg: #FFF9F0;
+            --card: #FFFFFF;
+            --border: #E8D5B7;
+            --success: #4CAF50;
+            --shadow: rgba(212, 82, 79, 0.1);
+        }
+        
+        body {
+            font-family: 'Noto Sans SC', -apple-system, sans-serif;
+            background: linear-gradient(135deg, var(--bg) 0%, #FFE8D6 100%);
+            color: var(--text);
+            min-height: 100vh;
+            padding-bottom: calc(70px + env(safe-area-inset-bottom));
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: calc(16px + env(safe-area-inset-top)) 16px 16px;
+            box-shadow: 0 4px 20px var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .header h1 {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            flex: 1;
+        }
+        
+        .language-selector {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 500;
+            cursor: pointer;
+            min-width: 80px;
+        }
+        
+        .language-selector option {
+            background: white;
+            color: #2C2C2C;
+            padding: 8px 12px;
+            font-size: 14px;
+        }
+        
+        .language-selector:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .header .subtitle {
+            font-size: 13px;
+            opacity: 0.95;
+            font-weight: 300;
+        }
+        
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.2);
+            height: 6px;
+            border-radius: 10px;
+            margin-top: 16px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 10px;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 10px rgba(255, 184, 77, 0.5);
+        }
+        
+        .progress-text {
+            text-align: center;
+            margin-top: 8px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .container {
+            max-width: 100%;
+            width: 100%;
+            margin: 0 auto;
+            padding: 12px;
+        }
+        
+        .info-card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+            border: 1px solid var(--border);
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        
+        @media (min-width: 480px) {
+            .info-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 16px;
+            }
+        }
+        
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .info-item.full {
+            grid-column: 1 / -1;
+        }
+        
+        .info-label {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+        
+        .info-label.required::after {
+            content: ' *';
+            color: var(--primary);
+        }
+        
+        .info-input, .info-select {
+            padding: 10px 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s;
+            background: var(--bg);
+        }
+        
+        .info-input:focus, .info-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(212, 82, 79, 0.1);
+        }
+        
+        .info-select {
+            cursor: pointer;
+        }
+        
+        .section {
+            background: var(--card);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+            border: 1px solid var(--border);
+        }
+        
+        .section-header {
+            background: linear-gradient(135deg, var(--secondary) 0%, #FFE8D6 100%);
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+            flex: 1;
+            line-height: 1.4;
+        }
+        
+        .section-badge {
+            background: var(--primary);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-right: 10px;
+        }
+        
+        .toggle-icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            transition: transform 0.3s;
+        }
+        
+        .section.collapsed .toggle-icon {
+            transform: rotate(-90deg);
+        }
+        
+        .section-content {
+            max-height: 5000px;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .section.collapsed .section-content {
+            max-height: 0;
+        }
+        
+        .item {
+            padding: 12px 16px;
+            border-bottom: 1px solid #F5F5F5;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+        
+        .item:last-child {
+            border-bottom: none;
+        }
+        
+        .item-number {
+            flex-shrink: 0;
+            width: 28px;
+            height: 28px;
+            background: var(--bg);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 12px;
+            color: var(--primary);
+            border: 1.5px solid var(--border);
+        }
+        
+        .item-content {
+            flex: 1;
+            padding-top: 2px;
+            min-width: 0;
+        }
+        
+        .item-text {
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--text);
+            margin-bottom: 10px;
+            word-wrap: break-word;
+        }
+        
+        .item-buttons {
+            display: flex;
+            gap: 6px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 9px 12px;
+            border: 2px solid;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit;
+            white-space: nowrap;
+        }
+        
+        .btn-pass {
+            background: white;
+            border-color: #E0E0E0;
+            color: var(--text-light);
+        }
+        
+        .btn-pass.active {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+        }
+        
+        .btn-fail {
+            background: white;
+            border-color: #E0E0E0;
+            color: var(--text-light);
+        }
+        
+        .btn-fail.active {
+            background: #F44336;
+            border-color: #F44336;
+            color: white;
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(244, 67, 54, 0.3);
+        }
+        
+        .action-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+            display: flex;
+            gap: 8px;
+            z-index: 90;
+        }
+        
+        .action-btn {
+            flex: 1;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+        
+        .action-btn.primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+        
+        .action-btn.primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .action-btn.secondary {
+            background: var(--secondary);
+            color: var(--text);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            backdrop-filter: blur(4px);
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 28px 24px;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: modalSlideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        @keyframes modalSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--text);
+        }
+        
+        .modal-text {
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--text-light);
+            margin-bottom: 24px;
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #F5F5F5;
+            font-size: 14px;
+        }
+        
+        .summary-label {
+            color: var(--text-light);
+        }
+        
+        .summary-value {
+            font-weight: 600;
+            color: var(--text);
+        }
+        
+        .summary-value.pass {
+            color: var(--success);
+        }
+        
+        .summary-value.fail {
+            color: #F44336;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .modal-btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+        
+        .modal-btn.cancel {
+            background: #F5F5F5;
+            color: var(--text);
+        }
+        
+        .modal-btn.confirm {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--text);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 300;
+        }
+        
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        
+        .success-animation {
+            text-align: center;
+            padding: 20px 0;
+        }
+        
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: var(--success);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: white;
+            animation: successPop 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        
+        @keyframes successPop {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        .submission-id {
+            background: var(--bg);
+            padding: 12px;
+            border-radius: 8px;
+            margin: 16px 0;
+            font-family: monospace;
+            font-size: 13px;
+            text-align: center;
+            color: var(--text);
+            border: 1px dashed var(--border);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-top">
+            <h1 id="headerTitle">🥯 PAWA BAKERY</h1>
+            <select class="language-selector" id="languageSelector" onchange="changeLanguage()">
+                <option value="zh">中文</option>
+                <option value="en">English</option>
+            </select>
+        </div>
+        <div class="subtitle" id="headerSubtitle">收银员技能考核评估表</div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-text" id="progressText">完成进度: 0/71 (0%)</div>
+    </div>
+
+    <div class="container">
+        <div class="info-card">
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label required" data-i18n="employeeName">员工姓名</div>
+                    <input type="text" class="info-input" id="employeeName" placeholder="" data-i18n-placeholder="employeeNamePlaceholder" required>
+                </div>
+                <div class="info-item">
+                    <div class="info-label required" data-i18n="assessmentDate">考核日期</div>
+                    <input type="date" class="info-input" id="assessmentDate" required>
+                </div>
+                <div class="info-item">
+                    <div class="info-label required" data-i18n="store">门店</div>
+                    <select class="info-select" id="store" required>
+                        <option value="" data-i18n="selectStore">请选择门店</option>
+                        <option value="PLAZA SIN">PLAZA SIN</option>
+                        <option value="PLQ MALL">PLQ MALL</option>
+                        <option value="PLUS">PLUS</option>
+                        <option value="STAR VISTA">STAR VISTA</option>
+                        <option value="SUNTEC">SUNTEC</option>
+                    </select>
+                </div>
+                <div class="info-item">
+                    <div class="info-label required" data-i18n="assessor">考核人</div>
+                    <select class="info-select" id="assessor" required>
+                        <option value="" data-i18n="selectAssessor">请选择考核人</option>
+                        <option value="LAI LYN LEE">LAI LYN LEE</option>
+                        <option value="LIEW VIAN">LIEW VIAN</option>
+                        <option value="ONG CHYE YEN">ONG CHYE YEN</option>
+                        <option value="THOONG BOON XING">THOONG BOON XING</option>
+                        <option value="LEW LEE TING">LEW LEE TING</option>
+                    </select>
+                </div>
+                <div class="info-item full">
+                    <div class="info-label" data-i18n="position">岗位/班次</div>
+                    <input type="text" class="info-input" id="position" placeholder="" data-i18n-placeholder="positionPlaceholder">
+                </div>
+            </div>
+        </div>
+
+        <div id="sectionsContainer"></div>
+    </div>
+
+    <div class="action-bar">
+        <button class="action-btn secondary" onclick="clearAll()" data-i18n="clearBtn">清空</button>
+        <button class="action-btn primary" id="submitBtn" onclick="submitAssessment()" data-i18n="submitBtn">提交考核</button>
+    </div>
+
+    <div id="summaryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-title" data-i18n="summaryTitle">考核总结</div>
+            <div id="summaryContent"></div>
+            <div class="modal-buttons">
+                <button class="modal-btn cancel" onclick="closeSummary()" data-i18n="returnBtn">返回</button>
+                <button class="modal-btn confirm" onclick="confirmSubmit()" data-i18n="confirmSubmitBtn">确认提交</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="successModal" class="modal">
+        <div class="modal-content">
+            <div class="success-animation">
+                <div class="success-icon">✓</div>
+            </div>
+            <div class="modal-title" style="text-align: center;" data-i18n="submitSuccess">提交成功！</div>
+            <div class="modal-text" style="text-align: center;" data-i18n="dataSaved">考核数据已保存</div>
+            <div class="submission-id" id="submissionId"></div>
+            <div class="modal-buttons">
+                <button class="modal-btn confirm" onclick="newAssessment()" style="width: 100%;" data-i18n="newAssessmentBtn">开始新的考核</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // ⚠️ 重要配置：将下面的 URL 替换为您的 Google Apps Script URL
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzHr3jW-MIjv3PG0D_mWSh6ScorsXHtwjcPZEmAw89hma2dIJgJyVJTzGe2wzgDpJ2oQQ/exec';
+        // 替换示例: const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby.../exec';
+        
+        // 翻译字典
+        const translations = {
+            zh: {
+                headerTitle: "🥯 PAWA BAKERY",
+                headerSubtitle: "收银员技能考核评估表",
+                employeeName: "员工姓名",
+                employeeNamePlaceholder: "请输入姓名",
+                assessmentDate: "考核日期",
+                store: "门店",
+                selectStore: "请选择门店",
+                assessor: "考核人",
+                selectAssessor: "请选择考核人",
+                position: "岗位/班次",
+                positionPlaceholder: "例如: CASHIER / 早班",
+                progressText: "完成进度",
+                clearBtn: "清空",
+                submitBtn: "提交考核",
+                summaryTitle: "考核总结",
+                returnBtn: "返回",
+                confirmSubmitBtn: "确认提交",
+                submitSuccess: "提交成功！",
+                dataSaved: "考核数据已保存",
+                newAssessmentBtn: "开始新的考核",
+                submissionIdLabel: "提交编号",
+                totalItems: "总项目数",
+                passedItems: "通过项目",
+                failedItems: "不通过项目",
+                notEvaluated: "未评估项目",
+                passRate: "通过率",
+                retrainingItems: "需复训项目",
+                overallResult: "总评",
+                pass: "✓ 通过",
+                fail: "✗ 不通过",
+                items: "项",
+                btnPass: "✓ 通过",
+                btnFail: "✗ 不通过",
+                fillRequired: "请填写所有必填项（标注*的字段）",
+                incompleteConfirm: "还有 {count} 项未完成，确定要提交吗？",
+                clearConfirm: "确定要清空所有数据吗？此操作不可恢复。",
+                sections: [
+                    {
+                        title: "一、开班、销售主界面与菜单操作",
+                        items: [
+                            "能正确完成 Start Shift，核对备用金金额并打印开班小票。",
+                            "能说明 Sales Screen 各区域功能，并在收款前核对商品、数量、折扣和总额。",
+                            "能正确打开 POS Menu，并说明 Sync、End Shift、History、Cash Management、Logout / Close App 的用途。",
+                            "能正确打开 Order Menu，并操作 Retrieve Order、Print Last Receipt、Hold Sale、Clear Order、Open Register。",
+                            "知道网络状态异常或同步失败时应暂停复杂订单并通知负责人。",
+                            "知道手动开钱箱只能在找零、现金整理或店长要求时使用。"
+                        ]
+                    },
+                    {
+                        title: "二、商品、购物车与顾客会员操作",
+                        items: [
+                            "能按分类和名称顺序维护 Quickpick，并知道常用商品应放在前几页。",
+                            "能用连续点击、Product Details、+ / - 或数字键盘正确修改商品数量。",
+                            "修改数量后能重新核对订单总额。",
+                            "能在付款前删除单个商品或 Clear Order 清空购物车。",
+                            "知道已付款订单不能用清空购物车处理，必须按作废/退款流程。",
+                            "能在结算前询问顾客是否为 PAWA 会员。",
+                            "能用姓名、手机号或 Lookup ID 搜索并绑定正确顾客/会员。",
+                            "能与顾客复核手机号，避免积分进入错误会员账号。"
+                        ]
+                    },
+                    {
+                        title: "三、挂单、促销、优惠券与折扣",
+                        items: [
+                            "能在顾客暂离、继续选购、等待补货或合并付款时正确使用 Hold Sale。",
+                            "能从 Retrieve Order 列表中取回订单并继续结账。",
+                            "能查看已自动套用的 Promotions。",
+                            "知道促销不能随意关闭，除非店长说明或活动规则不适用。",
+                            "能输入 voucher code 或扫描 barcode，并点击 Validate and Apply Voucher。",
+                            "知道 voucher code 区分大小写，并能逐位核对。",
+                            "能判断优惠券失败时应检查大小写、有效期、门店、商品和使用上限。",
+                            "能对单品或整单做手动折扣，并能移除折扣。",
+                            "知道手动折扣必须按门店授权规则执行，超权限或争议需找店长。"
+                        ]
+                    },
+                    {
+                        title: "四、付款、取消、作废与退款",
+                        items: [
+                            "能在一张订单使用多种付款方式时正确操作 Split Payment。",
+                            "知道每一笔支付成功后才能录入下一笔，电子支付失败不能在 POS 标记已付。",
+                            "能在交易完成后通过 History 找到目标订单并进入 Void Payment。",
+                            "能按流程选择退款方式并完成 Confirm Refund。",
+                            "知道银行卡、PayWave、第三方支付退款方式应选择 [REFUND] EPOSPAY Credit/Debit Card Terminal。",
+                            "能正确处理付款前取消：删除商品或 Clear Order。",
+                            "能正确处理支付终端已弹出但顾客未付款：先取消终端，再回 POS 处理。",
+                            "知道电子支付成功后不能直接清空购物车，必须按 Void Order 或退款流程。",
+                            "知道现金已收但 POS 未完成时，应保留现金和订单画面并叫店长确认。",
+                            "能说明终端、POS、实际现金三者必须一致。"
+                        ]
+                    },
+                    {
+                        title: "五、结班、更新与交接",
+                        items: [
+                            "能进入 POS Menu > End Shift，并打开现金抽屉清点现金。",
+                            "能区分 Fast End 和 Standard End，并正确录入现金金额或面额数量。",
+                            "现金有差异时能在 Comments 写明原因。",
+                            "能提交并打印 End Receipt，并交接结班单。",
+                            "知道结班现金差异不能私下调整，必须备注并通知负责人。",
+                            "能在关店前检查并执行 POS 更新流程。",
+                            "知道高峰营业中不能自行更新 POS。",
+                            "能打印上一张小票，并知道更早交易应从 History 查找。",
+                            "能按交接检查表确认开班、营业中、结班和设备状态。"
+                        ]
+                    },
+                    {
+                        title: "六、PAWA 常用支付方式",
+                        items: [
+                            "PAYWAVE / Card：能确认终端 Approved/Success 后再让 POS 完成付款。",
+                            "CASH：能输入实收金额，按系统找零，并检查大钞。",
+                            "PAYNOW / MANUAL PAYNOW：能确认截图或后台/设备到账提示后再选择对应方式。",
+                            "ALIPAY：能以终端成功提示为准，失败或超时不重复入账。",
+                            "MALL VOUCHER：能核对面值、有效期、是否可找零，并按门店要求留存。",
+                            "顾客混合支付时能使用 Split Payment，不把不同付款方式合并成一种。"
+                        ]
+                    },
+                    {
+                        title: "七、会员制度、特殊账户与服务话术",
+                        items: [
+                            "能指导顾客用手机相机扫描二维码加入会员。",
+                            "能说明会员福利：20%迎新券、积分兑换 $5 现金券、每月会员券、生日月 5% 折扣。",
+                            "能说明 20% 折扣码 wc26 的使用方式。",
+                            "能说明其他优惠券需先请顾客领取，再输入券码或扫描条形码。",
+                            "能说明生日折扣需顾客编辑个人资料后领取，且可重复使用。",
+                            "能说明产品折扣券必须先把指定产品加入购物车。",
+                            "能正确识别并使用 PAWA STAFFMEAL / 00000000，且知道仅限堂食。",
+                            "能正确识别并使用 STARVISTA COPORATE / 10000000，且知道仅适用于 SV、10% 折扣。",
+                            "能正确识别并使用 WASTE / 33333333。",
+                            "能正确处理员工购买：使用员工本人已注册会员手机号，20% 折扣。",
+                            "能正确识别并使用 ADVERTISE TEST / 22222222。",
+                            "能热情问候顾客，并在结账前询问是否为会员。",
+                            "能准确核对数量、价格，并根据实际付款方式选择 POS 付款方式。",
+                            "知道 payWave 必须确认支付终端交易成功，且支付终端必须保持有电。",
+                            "离开 POS 时能退出账号，上班时只用自己的用户名和密码登录。"
+                        ]
+                    },
+                    {
+                        title: "八、包装、保存与复热说明",
+                        items: [
+                            "能说明 4 个或以下贝果使用小袋。",
+                            "能说明 5 个或以上贝果使用大袋。",
+                            "知道热的或温的面包不能密封。",
+                            "能说明贝果和酸种面包室温空调环境低于 25°C 可保存 1-2 天。",
+                            "能说明低于 -18°C 冷冻可保存 10-15 天以保持最佳新鲜度。",
+                            "知道如当天或次日不食用，建议冷冻保存。",
+                            "能说明烤箱/空气炸锅复热步骤：冷冻取出、表面喷水、180°C-200°C 加热 5-6 分钟。",
+                            "能说明蒸锅复热步骤：直接放入蒸锅，蒸 10-15 分钟至变软并热透。"
+                        ]
+                    }
+                ]
+            },
+            en: {
+                headerTitle: "🥯 PAWA BAKERY",
+                headerSubtitle: "Cashier Skills Assessment Form",
+                employeeName: "Employee Name",
+                employeeNamePlaceholder: "Enter name",
+                assessmentDate: "Assessment Date",
+                store: "Store",
+                selectStore: "Select Store",
+                assessor: "Assessor",
+                selectAssessor: "Select Assessor",
+                position: "Position/Shift",
+                positionPlaceholder: "e.g., CASHIER / Morning Shift",
+                progressText: "Progress",
+                clearBtn: "Clear",
+                submitBtn: "Submit Assessment",
+                summaryTitle: "Assessment Summary",
+                returnBtn: "Return",
+                confirmSubmitBtn: "Confirm Submit",
+                submitSuccess: "Submitted Successfully!",
+                dataSaved: "Assessment data has been saved",
+                newAssessmentBtn: "Start New Assessment",
+                submissionIdLabel: "Submission ID",
+                totalItems: "Total Items",
+                passedItems: "Passed Items",
+                failedItems: "Failed Items",
+                notEvaluated: "Not Evaluated",
+                passRate: "Pass Rate",
+                retrainingItems: "Items Requiring Retraining",
+                overallResult: "Overall Result",
+                pass: "✓ Pass",
+                fail: "✗ Fail",
+                items: "items",
+                btnPass: "✓ Pass",
+                btnFail: "✗ Fail",
+                fillRequired: "Please fill in all required fields (marked with *)",
+                incompleteConfirm: "{count} items incomplete. Submit anyway?",
+                clearConfirm: "Clear all data? This action cannot be undone.",
+                sections: [
+                    {
+                        title: "1. Shift Start, Sales Interface & Menu Operations",
+                        items: [
+                            "Can correctly complete Start Shift, verify petty cash amount and print shift start receipt.",
+                            "Can explain Sales Screen functions and verify items, quantities, discounts and totals before payment.",
+                            "Can correctly open POS Menu and explain Sync, End Shift, History, Cash Management, Logout/Close App functions.",
+                            "Can correctly open Order Menu and operate Retrieve Order, Print Last Receipt, Hold Sale, Clear Order, Open Register.",
+                            "Knows to pause complex orders and notify supervisor when network is abnormal or sync fails.",
+                            "Knows manual cash drawer opening is only for change-giving, cash organization or when manager requests."
+                        ]
+                    },
+                    {
+                        title: "2. Products, Cart & Customer Member Operations",
+                        items: [
+                            "Can maintain Quickpick by category and name order, knowing common items should be on first pages.",
+                            "Can correctly modify item quantities using continuous clicks, Product Details, +/-, or numeric keypad.",
+                            "Re-verifies order total after modifying quantities.",
+                            "Can delete individual items or Clear Order before payment.",
+                            "Knows paid orders cannot be cleared; must follow void/refund procedures.",
+                            "Asks customers if they are PAWA members before checkout.",
+                            "Can search and bind correct customer/member using name, phone number or Lookup ID.",
+                            "Verifies phone number with customer to avoid points going to wrong member account."
+                        ]
+                    },
+                    {
+                        title: "3. Hold Sale, Promotions, Vouchers & Discounts",
+                        items: [
+                            "Can correctly use Hold Sale when customer steps away, continues shopping, waits for restock or combines payments.",
+                            "Can retrieve order from Retrieve Order list and continue checkout.",
+                            "Can view automatically applied Promotions.",
+                            "Knows promotions cannot be arbitrarily closed unless manager explains or campaign rules don't apply.",
+                            "Can enter voucher code or scan barcode and click Validate and Apply Voucher.",
+                            "Knows voucher codes are case-sensitive and can verify character by character.",
+                            "When voucher fails, can check case, expiry date, store, items and usage limits.",
+                            "Can apply manual discounts to individual items or entire order, and remove discounts.",
+                            "Knows manual discounts must follow store authorization rules; requires manager for over-limit or disputed cases."
+                        ]
+                    },
+                    {
+                        title: "4. Payment, Cancellation, Void & Refund",
+                        items: [
+                            "Can correctly operate Split Payment for orders using multiple payment methods.",
+                            "Knows each payment must succeed before entering next; cannot mark as paid in POS if electronic payment fails.",
+                            "Can find target order through History after transaction completes and enter Void Payment.",
+                            "Can follow procedures to select refund method and complete Confirm Refund.",
+                            "Knows card, PayWave, third-party payment refunds should select [REFUND] EPOSPAY Credit/Debit Card Terminal.",
+                            "Can correctly handle pre-payment cancellation: delete items or Clear Order.",
+                            "Can correctly handle payment terminal pop-up when customer hasn't paid: cancel terminal first, then handle in POS.",
+                            "Knows after successful electronic payment, cannot clear cart directly; must follow Void Order or refund procedures.",
+                            "When cash received but POS incomplete, keeps cash and order screen and calls manager for confirmation.",
+                            "Can explain terminal, POS, and actual cash must all match."
+                        ]
+                    },
+                    {
+                        title: "5. Shift End, Updates & Handover",
+                        items: [
+                            "Can enter POS Menu > End Shift and open cash drawer to count cash.",
+                            "Can distinguish Fast End and Standard End, correctly entering cash amount or denomination counts.",
+                            "Can note reason in Comments when cash variance exists.",
+                            "Can submit and print End Receipt and handover shift closing slip.",
+                            "Knows shift end cash variance cannot be privately adjusted; must note and notify supervisor.",
+                            "Can check and execute POS update procedures before store closing.",
+                            "Knows not to update POS independently during peak business hours.",
+                            "Can print last receipt and knows earlier transactions should be found through History.",
+                            "Can confirm shift start, during business, shift end and equipment status per handover checklist."
+                        ]
+                    },
+                    {
+                        title: "6. PAWA Common Payment Methods",
+                        items: [
+                            "PAYWAVE/Card: Can confirm terminal Approved/Success before letting POS complete payment.",
+                            "CASH: Can enter actual amount received, follow system change calculation, and check large bills.",
+                            "PAYNOW/MANUAL PAYNOW: Can confirm screenshot or backend/device credit notification before selecting method.",
+                            "ALIPAY: Uses terminal success notification as standard; doesn't double-charge on failure or timeout.",
+                            "MALL VOUCHER: Can verify value, expiry, whether change is given, and retain per store requirements.",
+                            "Uses Split Payment for mixed customer payments; doesn't combine different payment methods into one."
+                        ]
+                    },
+                    {
+                        title: "7. Membership, Special Accounts & Service Scripts",
+                        items: [
+                            "Can guide customers to scan QR code with phone camera to join membership.",
+                            "Can explain member benefits: 20% welcome voucher, points for $5 cash voucher, monthly member vouchers, 5% birthday month discount.",
+                            "Can explain how to use 20% discount code wc26.",
+                            "Can explain other vouchers require customer to claim first, then enter code or scan barcode.",
+                            "Can explain birthday discount requires editing personal profile to claim and is reusable.",
+                            "Can explain product discount vouchers require adding specified product to cart first.",
+                            "Can correctly identify and use PAWA STAFFMEAL/00000000, knowing it's dine-in only.",
+                            "Can correctly identify and use STARVISTA CORPORATE/10000000, knowing it only applies to SV with 10% discount.",
+                            "Can correctly identify and use WASTE/33333333.",
+                            "Can correctly handle employee purchases: use employee's registered member phone number, 20% discount.",
+                            "Can correctly identify and use ADVERTISE TEST/22222222.",
+                            "Warmly greets customers and asks if they are members before checkout.",
+                            "Can accurately verify quantities and prices, selecting POS payment method based on actual payment method.",
+                            "Knows payWave must confirm payment terminal transaction success, and terminal must stay powered.",
+                            "Logs out when leaving POS; only uses own username and password when working."
+                        ]
+                    },
+                    {
+                        title: "8. Packaging, Storage & Reheating Instructions",
+                        items: [
+                            "Can explain 4 or fewer bagels use small bag.",
+                            "Can explain 5 or more bagels use large bag.",
+                            "Knows hot or warm bread cannot be sealed.",
+                            "Can explain bagels and sourdough bread can be stored 1-2 days at room temperature in air-conditioned environment below 25°C.",
+                            "Can explain freezing below -18°C can preserve for 10-15 days to maintain optimal freshness.",
+                            "Knows if not eating same day or next day, freezing is recommended.",
+                            "Can explain oven/air fryer reheating steps: remove from freezer, spray water on surface, heat at 180°C-200°C for 5-6 minutes.",
+                            "Can explain steamer reheating steps: place directly in steamer, steam 10-15 minutes until soft and heated through."
+                        ]
+                    }
+                ]
+            }
+        };
+
+        let currentLanguage = localStorage.getItem('pawaLanguage') || 'zh';
+        let assessmentData = {
+            info: {},
+            results: {}
+        };
+
+        function init() {
+            loadData();
+            document.getElementById('languageSelector').value = currentLanguage;
+            updateLanguage();
+            renderSections();
+            updateProgress();
+            setupAutoSave();
+            setDefaultDate();
+        }
+
+        function changeLanguage() {
+            currentLanguage = document.getElementById('languageSelector').value;
+            localStorage.setItem('pawaLanguage', currentLanguage);
+            updateLanguage();
+            renderSections();
+        }
+
+        function updateLanguage() {
+            const t = translations[currentLanguage];
+            
+            // 更新头部
+            document.getElementById('headerSubtitle').textContent = t.headerSubtitle;
+            
+            // 更新所有带 data-i18n 属性的元素
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (t[key]) {
+                    el.textContent = t[key];
+                }
+            });
+            
+            // 更新占位符
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (t[key]) {
+                    el.placeholder = t[key];
+                }
+            });
+            
+            // 更新下拉选项
+            document.querySelector('#store option[value=""]').textContent = t.selectStore;
+            document.querySelector('#assessor option[value=""]').textContent = t.selectAssessor;
+            
+            // 更新进度文本
+            updateProgress();
+        }
+
+        function setDefaultDate() {
+            const dateInput = document.getElementById('assessmentDate');
+            const today = new Date().toISOString().split('T')[0];
+            dateInput.value = assessmentData.info.assessmentDate || today;
+        }
+
+        function renderSections() {
+            const container = document.getElementById('sectionsContainer');
+            container.innerHTML = '';
+            const t = translations[currentLanguage];
+            let itemNumber = 1;
+
+            t.sections.forEach((section, sectionIndex) => {
+                const sectionDiv = document.createElement('div');
+                sectionDiv.className = 'section';
+                
+                const sectionHeader = document.createElement('div');
+                sectionHeader.className = 'section-header';
+                sectionHeader.onclick = () => toggleSection(sectionIndex);
+                
+                sectionHeader.innerHTML = `
+                    <div class="section-title">${section.title}</div>
+                    <div class="section-badge">${section.items.length}${t.items}</div>
+                    <div class="toggle-icon">▼</div>
+                `;
+                
+                const sectionContent = document.createElement('div');
+                sectionContent.className = 'section-content';
+                
+                section.items.forEach((item, itemIndex) => {
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'item';
+                    
+                    const currentNumber = itemNumber;
+                    const result = assessmentData.results[currentNumber];
+                    
+                    itemDiv.innerHTML = `
+                        <div class="item-number">${currentNumber}</div>
+                        <div class="item-content">
+                            <div class="item-text">${item}</div>
+                            <div class="item-buttons">
+                                <button class="btn btn-pass ${result === 'pass' ? 'active' : ''}" 
+                                        onclick="setResult(${currentNumber}, 'pass')">
+                                    ${t.btnPass}
+                                </button>
+                                <button class="btn btn-fail ${result === 'fail' ? 'active' : ''}" 
+                                        onclick="setResult(${currentNumber}, 'fail')">
+                                    ${t.btnFail}
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    
+                    sectionContent.appendChild(itemDiv);
+                    itemNumber++;
+                });
+                
+                sectionDiv.appendChild(sectionHeader);
+                sectionDiv.appendChild(sectionContent);
+                container.appendChild(sectionDiv);
+            });
+        }
+
+        function toggleSection(index) {
+            const sections = document.querySelectorAll('.section');
+            sections[index].classList.toggle('collapsed');
+        }
+
+        function setResult(itemNumber, result) {
+            const currentResult = assessmentData.results[itemNumber];
+            
+            if (currentResult === result) {
+                delete assessmentData.results[itemNumber];
+            } else {
+                assessmentData.results[itemNumber] = result;
+            }
+            
+            saveData();
+            updateProgress();
+            updateButtons(itemNumber);
+        }
+
+        function updateButtons(itemNumber) {
+            const items = document.querySelectorAll('.item');
+            const itemDiv = items[itemNumber - 1];
+            if (!itemDiv) return;
+            
+            const passBtn = itemDiv.querySelector('.btn-pass');
+            const failBtn = itemDiv.querySelector('.btn-fail');
+            
+            const result = assessmentData.results[itemNumber];
+            
+            passBtn.classList.toggle('active', result === 'pass');
+            failBtn.classList.toggle('active', result === 'fail');
+        }
+
+        function updateProgress() {
+            const total = 71;
+            const completed = Object.keys(assessmentData.results).length;
+            const percentage = Math.round((completed / total) * 100);
+            const t = translations[currentLanguage];
+            
+            document.getElementById('progressFill').style.width = percentage + '%';
+            document.getElementById('progressText').textContent = 
+                `${t.progressText}: ${completed}/${total} (${percentage}%)`;
+        }
+
+        function setupAutoSave() {
+            const inputs = ['employeeName', 'assessmentDate', 'store', 'assessor', 'position'];
+            inputs.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.addEventListener('input', (e) => {
+                        assessmentData.info[id] = e.target.value;
+                        saveData();
+                    });
+                    element.addEventListener('change', (e) => {
+                        assessmentData.info[id] = e.target.value;
+                        saveData();
+                    });
+                    
+                    if (assessmentData.info[id]) {
+                        element.value = assessmentData.info[id];
+                    }
+                }
+            });
+        }
+
+        function saveData() {
+            localStorage.setItem('pawaAssessment', JSON.stringify(assessmentData));
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('pawaAssessment');
+            if (saved) {
+                assessmentData = JSON.parse(saved);
+            }
+        }
+
+        function clearAll() {
+            const t = translations[currentLanguage];
+            if (confirm(t.clearConfirm)) {
+                assessmentData = { info: {}, results: {} };
+                localStorage.removeItem('pawaAssessment');
+                location.reload();
+            }
+        }
+
+        function validateForm() {
+            const t = translations[currentLanguage];
+            const required = ['employeeName', 'assessmentDate', 'store', 'assessor'];
+            for (let field of required) {
+                const value = document.getElementById(field).value.trim();
+                if (!value) {
+                    showToast(t.fillRequired);
+                    document.getElementById(field).focus();
+                    return false;
+                }
+            }
+            
+            const total = 71;
+            const completed = Object.keys(assessmentData.results).length;
+            
+            if (completed < total) {
+                const msg = t.incompleteConfirm.replace('{count}', total - completed);
+                return confirm(msg);
+            }
+            
+            return true;
+        }
+
+        function submitAssessment() {
+            if (!validateForm()) {
+                return;
+            }
+            
+            showSummary();
+        }
+
+        function showSummary() {
+            const t = translations[currentLanguage];
+            const total = 71;
+            const passCount = Object.values(assessmentData.results).filter(r => r === 'pass').length;
+            const failCount = Object.values(assessmentData.results).filter(r => r === 'fail').length;
+            const notEvaluated = total - passCount - failCount;
+            const passRate = total > 0 ? Math.round((passCount / total) * 100) : 0;
+            
+            const failedItems = [];
+            for (let i = 1; i <= total; i++) {
+                if (assessmentData.results[i] === 'fail') {
+                    failedItems.push(i);
+                }
+            }
+            
+            const summaryHTML = `
+                <div class="modal-text">
+                    <strong>${assessmentData.info.employeeName}</strong>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">${t.totalItems}</span>
+                    <span class="summary-value">${total} ${t.items}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">${t.passedItems}</span>
+                    <span class="summary-value pass">${passCount} ${t.items}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">${t.failedItems}</span>
+                    <span class="summary-value fail">${failCount} ${t.items}</span>
+                </div>
+                ${notEvaluated > 0 ? `
+                <div class="summary-item">
+                    <span class="summary-label">${t.notEvaluated}</span>
+                    <span class="summary-value">${notEvaluated} ${t.items}</span>
+                </div>
+                ` : ''}
+                <div class="summary-item">
+                    <span class="summary-label">${t.passRate}</span>
+                    <span class="summary-value ${passRate >= 80 ? 'pass' : 'fail'}">${passRate}%</span>
+                </div>
+                ${failedItems.length > 0 ? `
+                    <div class="summary-item">
+                        <span class="summary-label">${t.retrainingItems}</span>
+                        <span class="summary-value">${failedItems.join(', ')}</span>
+                    </div>
+                ` : ''}
+                <div class="summary-item">
+                    <span class="summary-label">${t.overallResult}</span>
+                    <span class="summary-value ${passRate >= 80 && failCount === 0 ? 'pass' : 'fail'}">
+                        ${passRate >= 80 && failCount === 0 ? t.pass : t.fail}
+                    </span>
+                </div>
+            `;
+            
+            document.getElementById('summaryContent').innerHTML = summaryHTML;
+            document.getElementById('summaryModal').classList.add('active');
+        }
+
+        function closeSummary() {
+            document.getElementById('summaryModal').classList.remove('active');
+        }
+
+        async function confirmSubmit() {
+            const t = translations[currentLanguage];
+            const submitBtn = document.querySelector('#summaryModal .modal-btn.confirm');
+            submitBtn.disabled = true;
+            submitBtn.textContent = currentLanguage === 'zh' ? '提交中...' : 'Submitting...';
+            
+            try {
+                // 检查是否配置了 Google Script URL
+                if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL === 'https://script.google.com/macros/s/AKfycbygJ6qAhuCbXDxxCUGwgtzZ8VhzcJXJ2FMr_I6DbA1hqPK4kps1P6XZUqrTFDk30jIgIQ/exec') {
+                    throw new Error(currentLanguage === 'zh' ? 
+                        '未配置 Google Sheets 连接，数据仅保存在本地' : 
+                        'Google Sheets not configured, data saved locally only');
+                }
+                
+                const submissionId = 'PAWA-' + Date.now();
+                const summary = calculateSummary();
+                
+                // 准备提交到 Google Sheets 的数据
+                const submissionData = {
+                    id: submissionId,
+                    timestamp: new Date().toISOString(),
+                    employeeName: assessmentData.info.employeeName,
+                    assessmentDate: assessmentData.info.assessmentDate,
+                    store: assessmentData.info.store,
+                    assessor: assessmentData.info.assessor,
+                    position: assessmentData.info.position || '',
+                    language: currentLanguage,
+                    totalItems: summary.total,
+                    passCount: summary.pass,
+                    failCount: summary.fail,
+                    notEvaluated: summary.notEvaluated,
+                    passRate: summary.passRate,
+                    failedItems: summary.failedItems.join(','),
+                    overallPass: summary.overallPass ? 'Y' : 'N',
+                    results: JSON.stringify(assessmentData.results)
+                };
+                
+                // 提交到 Google Sheets
+                const response = await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(submissionData)
+                });
+                
+                // 同时保存到本地作为备份
+                const history = JSON.parse(localStorage.getItem('pawaAssessmentHistory') || '[]');
+                history.push({
+                    ...submissionData,
+                    savedToGoogleSheets: true
+                });
+                localStorage.setItem('pawaAssessmentHistory', JSON.stringify(history));
+                
+                showToast(currentLanguage === 'zh' ? 
+                    '已成功提交到 Google Sheets' : 
+                    'Successfully submitted to Google Sheets');
+                    
+                closeSummary();
+                showSuccessModal(submissionId);
+                
+            } catch (error) {
+                console.error('提交失败:', error);
+                
+                // 即使 Google Sheets 提交失败，也保存到本地
+                const submissionId = 'PAWA-' + Date.now();
+                const summary = calculateSummary();
+                const history = JSON.parse(localStorage.getItem('pawaAssessmentHistory') || '[]');
+                history.push({
+                    id: submissionId,
+                    timestamp: new Date().toISOString(),
+                    language: currentLanguage,
+                    ...assessmentData,
+                    summary,
+                    savedToGoogleSheets: false,
+                    error: error.message
+                });
+                localStorage.setItem('pawaAssessmentHistory', JSON.stringify(history));
+                
+                showToast(currentLanguage === 'zh' ? 
+                    '提交失败，数据已保存到本地' : 
+                    'Submission failed, data saved locally');
+                    
+                submitBtn.disabled = false;
+                submitBtn.textContent = t.confirmSubmitBtn;
+            }
+        }
+
+        function calculateSummary() {
+            const total = 71;
+            const passCount = Object.values(assessmentData.results).filter(r => r === 'pass').length;
+            const failCount = Object.values(assessmentData.results).filter(r => r === 'fail').length;
+            const passRate = Math.round((passCount / total) * 100);
+            
+            const failedItems = [];
+            for (let i = 1; i <= total; i++) {
+                if (assessmentData.results[i] === 'fail') {
+                    failedItems.push(i);
+                }
+            }
+            
+            return {
+                total,
+                pass: passCount,
+                fail: failCount,
+                notEvaluated: total - passCount - failCount,
+                passRate,
+                failedItems,
+                overallPass: passRate >= 80 && failCount === 0
+            };
+        }
+
+        function showSuccessModal(submissionId) {
+            const t = translations[currentLanguage];
+            document.getElementById('submissionId').textContent = `${t.submissionIdLabel}: ${submissionId}`;
+            document.getElementById('successModal').classList.add('active');
+        }
+
+        function newAssessment() {
+            assessmentData = { info: {}, results: {} };
+            localStorage.removeItem('pawaAssessment');
+            location.reload();
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2500);
+        }
+
+        init();
+    </script>
+</body>
+</html>
